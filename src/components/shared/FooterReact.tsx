@@ -181,6 +181,19 @@ export default function FooterReact({ query, variables, data: initialData, local
                 )}
                 <ul className="flex flex-col gap-3.5 md:flex-row md:flex-wrap md:gap-x-8">
                   {certifications.map((certification: any, index: number) => (
+                    certification.seal ? (
+                      <li key={index} className="flex items-center" data-tina-field={tinaField(certification, "seal")}>
+                        <img
+                          src={mediaUrl(certification.seal)}
+                          alt={[certification.code, tField(certification, "name", locale)].filter(Boolean).join(": ")}
+                          width={640}
+                          height={320}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-16 w-auto xl:h-[72px]"
+                        />
+                      </li>
+                    ) : (
                     <li key={index} className="flex items-center gap-3">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-tertiary-light xl:h-[52px] xl:w-[52px]">
                         <PiCertificateLight aria-hidden="true" className="h-[22px] w-[22px] text-brand-tertiary-light xl:h-[26px] xl:w-[26px]" />
@@ -196,6 +209,7 @@ export default function FooterReact({ query, variables, data: initialData, local
                         )}
                       </span>
                     </li>
+                    )
                   ))}
                 </ul>
               </div>
