@@ -210,18 +210,8 @@
     "contactTitle": "Estamos para ayudarte",
     "certificationsTitle": "Certificaciones",
     "certifications": [
-      {
-        "code": "ISO 9001:2015",
-        "name": "Sistema de Gestión de Calidad"
-      },
-      {
-        "code": "BPA",
-        "name": "Buenas Prácticas de Almacenamiento"
-      },
-      {
-        "code": "ISO 13485",
-        "name": "Dispositivos médicos"
-      }
+      { "code": "BPA", "name": "Buenas Prácticas de Almacenamiento" },
+      { "code": "SGS Homologado", "name": "Homologación de Proveedores", "seal": "/uploads/footer/sello-sgs-homologado.webp" }
     ],
     "complaintsBook": {
       "label": "Libro de Reclamaciones",

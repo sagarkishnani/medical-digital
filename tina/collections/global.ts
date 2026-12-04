@@ -166,6 +166,12 @@ export const globalCollection: Collection = {
           fields: [
             { name: "code", label: "Código", description: "Ej.: ISO 9001:2015", type: "string" },
             { name: "name", label: "Nombre", description: "Ej.: Sistema de Gestión de Calidad", type: "string" },
+            {
+              name: "seal",
+              label: "Sello",
+              description: "Opcional. Con sello, se muestra la imagen en lugar del ícono y el texto; el código queda como texto alternativo. Úsalo tal como lo entrega el certificador (sin recortar ni recolorear).",
+              type: "image",
+            },
           ],
         },
         {
