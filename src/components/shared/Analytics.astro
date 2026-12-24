@@ -86,6 +86,39 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         }
       }
 
+      const WHATSAPP_HOSTS = new Set(["wa.me", "api.whatsapp.com"]);
+
+      function fileNameFrom(url: URL) {
+        const lastSegment = url.pathname.split("/").filter(Boolean).pop() ?? "";
+        try {
+          return decodeURIComponent(lastSegment);
+        } catch {
+          return lastSegment;
+        }
+      }
+
+      function trackLinkClick(event: MouseEvent) {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>("a[href]");
+        if (!link) return;
+
+        const placement = link.closest<HTMLElement>("[data-track-placement]")?.dataset.trackPlacement || "contenido";
+        const linkUrl = link.href;
+        const downloadType = link.dataset.trackDownload;
+
+        if (downloadType) {
+          track("file_download", { file_type: downloadType, file_name: fileNameFrom(new URL(linkUrl)), link_url: linkUrl });
+          return;
+        }
+        if (link.protocol === "tel:") {
+          track("phone_click", { link_url: linkUrl, placement });
+          return;
+        }
+        if (WHATSAPP_HOSTS.has(link.hostname)) {
+          track("whatsapp_click", { link_url: linkUrl, placement });
+        }
+      }
+
       const anyConsentGranted = () => hasConsent("analitica") || hasConsent("marketing");
 
       function sendPageView() {
@@ -112,6 +145,7 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         applyConsent();
         window.addEventListener(CONSENT_EVENT, applyConsent);
         document.addEventListener("astro:page-load", sendPageView);
+        document.addEventListener("click", trackLinkClick, { capture: true });
       }
     </script>
   )

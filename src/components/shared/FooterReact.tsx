@@ -84,7 +84,7 @@ export default function FooterReact({ query, variables, data: initialData, local
     );
 
   return (
-    <footer className="bg-brand-secondary-dark text-white">
+    <footer data-track-placement="footer" className="bg-brand-secondary-dark text-white">
       <div className="container-xl flex flex-col gap-7 pb-6 pt-8 xl:gap-10 xl:pb-7 xl:pt-12">
         {footer?.catalogTitle && catalogUrl && (
           <div className="flex flex-col gap-3.5 rounded-[20px] bg-white/5 px-4 py-5 md:flex-row md:items-center md:justify-between md:gap-6 md:rounded-2xl md:py-6 md:pl-8 md:pr-7">
