@@ -156,8 +156,10 @@ Colecciones:
 - `formConfig` — por formulario (`contacto`, `cotizacion`,
   `servicio-tecnico`): `enabled` y `recipients[]`. Ver **Formularios**.
 - `promoPopup` — popup de promoción en todo el sitio: `enabled`,
-  `campaign`, `delaySeconds` (vacío, 5), imagen opcional, título, texto y
-  botón. Ver **Popup de promoción**.
+  `campaign`, `delaySeconds` (vacío, 5), `variant` (`estandar` o
+  `festivo`), imagen opcional (solo estándar), título, texto y botón; el
+  festivo suma `subtitle`, `signature`, `logo` y `animations`. Ver
+  **Popup de promoción**.
 
 
 ### Catálogo de WooCommerce
@@ -402,6 +404,14 @@ a los `delaySeconds`. Al cerrarlo, o al hacer clic en el botón, guarda
 `campaign` en `localStorage["medical-digital-promo-dismissed"]` y no vuelve a
 salir hasta que `campaign` cambie en Tina. Dentro del editor de Tina se abre
 siempre y sin espera. Un cambio necesita deploy.
+
+El diseño festivo (`variant: "festivo"`, ver `specs/20-popup-festivo-animado.md`)
+dibuja el degradado navy con borde y estrella `festive-gold`, sin la imagen.
+Con `animations: true` la estrella brilla (`animate-festive-glow`) y caen
+destellos (`animate-festive-fall`, posiciones fijas en `SPARKLES`); con
+movimiento reducido los destellos se ocultan (`motion-reduce:hidden`). Son
+bucles decorativos: igual que el marquee, una excepción a los 300 ms de la
+SPEC 13 que no se extiende a otros bloques.
 
 ### Modo mantenimiento
 

@@ -182,3 +182,32 @@ Cada paso compila (`npm run build`) y se puede commitear por separado.
 - Adornos navideños en el resto del sitio.
 
 Cada una, si llega, va en su propia spec.
+
+## Notas de implementación
+
+- **La CLI 4 de Tina no compila desde la ruta del repo.** La carpeta "Medical Digital" tiene un espacio y `@graphql-tools` toma el glob `tina/queries/**/*.{graphql,gql}` como texto GraphQL ("Cannot parse the unexpected character '/'"). Los builds de verificación se hicieron desde un enlace simbólico sin espacios: `npx tinacms dev --rootPath <enlace> -c "astro build"`. GitHub Actions y Amplify no tienen ese espacio.
+- **`tina-lock.json` regenerado** en el paso 1 por el cambio de schema.
+- **Los destellos son columnas.** Cada destello es una columna absoluta de alto completo con el punto arriba. `translateY(110%)` es relativo al propio elemento, así que la columna recorre todo el popup sin conocer su alto.
+- **Paso 5.** `festive-fall` no tiene `fill-mode`: con la regla global de movimiento reducido, los destellos terminarían quietos y visibles en el borde de arriba. Se ocultan con `motion-reduce:hidden`. El halo de la estrella queda quieto y es aceptable.
+- **`image` se conserva en el contenido.** El diseño festivo la ignora. Al volver a `estandar` en enero, la promo de Schiller sale como estaba.
+- **Sin logo.** No hay un logo en blanco de Medical Digital; el campo queda vacío y el bloque no se dibuja.
+
+## QA realizada
+
+Build local (`astro build`, catálogo real de Woo) servido con `astro preview`, en Chrome:
+
+- Popup festivo a los 5 s: borde dorado, degradado navy, estrella con halo, 12 destellos cayendo, textos blancos centrados, botón rojo y sin imagen.
+- Botón de cerrar de 44×44 px con `aria-label="Cerrar"`.
+- Esc cierra y guarda `navidad-2026` en `medical-digital-promo-dismissed`.
+- Con `promo-1` guardado, el popup vuelve a salir.
+- A 360 px de ancho (iframe), cabe sin scroll horizontal y el texto no se corta.
+- La regla `motion-reduce:hidden` está en el CSS compilado.
+- `npm run typecheck`: sin errores de código. Solo aparecen TS2688 por carpetas duplicadas `node_modules/@types/* 2`, ajenas a esta spec.
+
+Pendiente, no se comprobó a mano:
+
+- `variant: "estandar"` y `animations: false` en el navegador (el código del estándar no cambió de marcado).
+- `prefers-reduced-motion` emulado en DevTools.
+- Edición de los campos nuevos en `/admin`.
+- `npm run check:standard` y `npm run build` completo contra TinaCloud.
+
