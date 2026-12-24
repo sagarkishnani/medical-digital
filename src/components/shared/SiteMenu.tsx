@@ -59,7 +59,7 @@ export default function SiteMenu({ id, open, locale, global, categories, onNavig
 
   const catalogLink = (className: string) =>
     catalogUrl && (
-      <a href={catalogUrl} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={catalogUrl} data-track-download="catalogo" target="_blank" rel="noopener noreferrer" className={className}>
         <BsFiletypePdf aria-hidden="true" className="h-[22px] w-[22px]" />
         <span className="lg:hidden">Descargar catálogo PDF</span>
         <span className="hidden lg:inline">Catálogo PDF</span>

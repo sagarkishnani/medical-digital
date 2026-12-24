@@ -98,6 +98,7 @@ export default function FooterReact({ query, variables, data: initialData, local
             </div>
             <a
               href={catalogUrl}
+              data-track-download="catalogo"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary w-full md:w-auto"
