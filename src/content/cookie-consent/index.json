@@ -27,6 +27,12 @@
       "name": "Analítica",
       "alwaysActive": false,
       "description": "Las cookies analíticas se utilizan para comprender cómo interactúan los visitantes con el sitio web. Estas cookies ayudan a proporcionar información sobre métricas como el número de visitantes, el porcentaje de rebote, la fuente de tráfico, etc."
+    },
+    {
+      "key": "marketing",
+      "name": "Marketing",
+      "alwaysActive": false,
+      "description": "Nos permiten medir nuestras campañas en redes sociales, como Facebook e Instagram, y mostrarte anuncios relevantes. Las usa el Píxel de Meta."
     }
   ]
 }

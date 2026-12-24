@@ -75,6 +75,7 @@ export default function ProductsMegaMenu({ id, open, categories, categoryIcons, 
           {catalog?.label && catalog.file && (
             <a
               href={mediaUrl(catalog.file)}
+              data-track-download="catalogo"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 font-medium text-brand-secondary-dark"

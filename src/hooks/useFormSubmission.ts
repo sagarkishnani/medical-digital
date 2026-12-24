@@ -4,6 +4,7 @@ import { turnstileEnabled } from "../components/shared/Turnstile";
 import { OTHER_BRAND_VALUE, validateField, validateForm } from "../utils/formValidation";
 import type { FieldErrors, FormType, FormValues } from "../utils/formValidation";
 import { submitForm } from "../utils/submitForm";
+import { track } from "../utils/tracking";
 
 export type FormStatus = "idle" | "sending" | "success" | "error";
 
@@ -65,6 +66,7 @@ export function useFormSubmission(formType: FormType, extraValues: FormValues = 
     const result = await submitForm({ formType, values: withChosenBrand(values), honeypot, captchaToken });
     if (result.success) {
       setStatus("success");
+      track("generate_lead", { form_name: formType });
       return;
     }
     if (result.fields && Object.keys(result.fields).length > 0) {

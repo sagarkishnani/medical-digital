@@ -117,12 +117,19 @@ const structuredData = [
   },
 ];
 const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+const trackItemJson = JSON.stringify({
+  item_id: product.sku || String(product.id),
+  item_name: product.name,
+  ...(product.brand ? { item_brand: product.brand } : {}),
+  ...(specialty ? { item_category: specialty.name } : {}),
+}).replace(/</g, "\\u003c");
 const breadcrumbLink = "-my-3 inline-block py-3";
 ---
 
 <BaseLayout title={`${product.name} — Medical Digital`} description={seoDescription} ogImage={product.images[0]?.src} hideWhatsAppButton>
   <script type="application/ld+json" set:html={structuredDataJson} />
-  <article>
+  <script type="application/json" id="track-item" set:html={trackItemJson} />
+  <article data-track-placement="ficha">
     <div class="container-xl pb-12 pt-3.5 lg:pt-8">
       <nav aria-label="Miga de pan">
         <ol class="flex flex-wrap items-center gap-1.5 text-caption text-content-muted lg:gap-2 lg:text-body-sm">
@@ -220,6 +227,7 @@ const breadcrumbLink = "-my-3 inline-block py-3";
                 <li>
                   <a
                     href={extras.datasheetUrl}
+                    data-track-download="ficha-tecnica"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="-my-3 flex items-center gap-2 py-3 text-brand-secondary-dark"
@@ -235,6 +243,7 @@ const breadcrumbLink = "-my-3 inline-block py-3";
           {extras.datasheetUrl && (
             <a
               href={extras.datasheetUrl}
+              data-track-download="ficha-tecnica"
               target="_blank"
               rel="noopener noreferrer"
               class="flex min-h-11 items-center gap-2 self-start text-body-sm font-medium text-brand-secondary-dark lg:hidden"
@@ -369,6 +378,7 @@ const breadcrumbLink = "-my-3 inline-block py-3";
 
   <div
     data-mobile-bottom-bar
+    data-track-placement="ficha"
     class="fixed inset-x-0 bottom-0 z-20 flex gap-2.5 border-t border-line bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 lg:hidden"
   >
     <button

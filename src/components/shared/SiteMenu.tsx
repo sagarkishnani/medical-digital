@@ -59,7 +59,7 @@ export default function SiteMenu({ id, open, locale, global, categories, onNavig
 
   const catalogLink = (className: string) =>
     catalogUrl && (
-      <a href={catalogUrl} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={catalogUrl} data-track-download="catalogo" target="_blank" rel="noopener noreferrer" className={className}>
         <BsFiletypePdf aria-hidden="true" className="h-[22px] w-[22px]" />
         <span className="lg:hidden">Descargar catálogo PDF</span>
         <span className="hidden lg:inline">Catálogo PDF</span>
@@ -67,7 +67,7 @@ export default function SiteMenu({ id, open, locale, global, categories, onNavig
     );
 
   return (
-    <div id={id} data-lenis-prevent className={`fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-surface lg:top-[84px] ${panelMotion(open)}`}>
+    <div id={id} data-lenis-prevent data-track-placement="menu" className={`fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-surface lg:top-[84px] ${panelMotion(open)}`}>
       <div className={`min-h-full transition-transform duration-300 ease-out lg:grid lg:grid-cols-[132px_minmax(0,1fr)] ${open ? "translate-y-0" : "-translate-y-3"}`}>
         <div className="hidden items-center justify-center border-r border-line lg:flex">
           <span className="rotate-180 text-body-md tracking-[0.5em] text-content-subtle [writing-mode:vertical-rl]">MENÚ</span>
