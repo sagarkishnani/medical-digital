@@ -23,6 +23,21 @@ const DISMISSED_KEY = "medical-digital-promo-dismissed";
 const DEFAULT_DELAY_SECONDS = 5;
 const TITLE_ID = "promo-popup-title";
 
+const SPARKLES = [
+  { left: "6%", size: 4, delay: "0s", duration: "7s" },
+  { left: "14%", size: 6, delay: "2.5s", duration: "6s" },
+  { left: "22%", size: 3, delay: "4.2s", duration: "8s" },
+  { left: "31%", size: 5, delay: "1.1s", duration: "6.5s" },
+  { left: "40%", size: 3, delay: "3.6s", duration: "7.5s" },
+  { left: "49%", size: 4, delay: "0.6s", duration: "6s" },
+  { left: "58%", size: 6, delay: "5s", duration: "7s" },
+  { left: "66%", size: 3, delay: "1.8s", duration: "8s" },
+  { left: "74%", size: 5, delay: "3s", duration: "6.5s" },
+  { left: "82%", size: 4, delay: "0.3s", duration: "7.5s" },
+  { left: "89%", size: 3, delay: "4.6s", duration: "6s" },
+  { left: "95%", size: 5, delay: "2.1s", duration: "7s" },
+];
+
 function readDismissed(): string | null {
   try {
     return localStorage.getItem(DISMISSED_KEY);
@@ -86,11 +101,33 @@ function StandardContent({ promo, titleId, onClose }: ContentProps) {
   );
 }
 
+function FallingSparkles() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {SPARKLES.map((sparkle) => (
+        <span
+          key={sparkle.left}
+          className="absolute inset-y-0 animate-festive-fall"
+          style={{ left: sparkle.left, animationDelay: sparkle.delay, animationDuration: sparkle.duration }}
+        >
+          <span
+            className="block rounded-pill bg-festive-gold-light shadow-[0_0_6px_rgb(248_220_148/0.8)]"
+            style={{ width: sparkle.size, height: sparkle.size }}
+          />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function FestiveContent({ promo, titleId, onClose }: ContentProps) {
   const logo = mediaUrl(promo.logo);
+  const animated = promo.animations === true;
 
   return (
     <div className="relative bg-gradient-to-b from-brand-secondary to-brand-secondary-darkest">
+      {animated && <FallingSparkles />}
+
       <button
         type="button"
         onClick={onClose}
@@ -102,6 +139,7 @@ function FestiveContent({ promo, titleId, onClose }: ContentProps) {
 
       <div className="relative flex flex-col items-center gap-3 px-6 pb-8 pt-10 text-center text-white md:px-10">
         <span aria-hidden="true" className="relative mb-1 flex h-14 w-14 items-center justify-center">
+          {animated && <span className="absolute inset-0 animate-festive-glow rounded-pill bg-festive-gold/40 blur-md" />}
           <PiStarFill className="relative h-12 w-12 text-festive-gold" />
         </span>
 
