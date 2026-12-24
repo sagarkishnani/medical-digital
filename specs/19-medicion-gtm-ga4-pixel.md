@@ -307,3 +307,44 @@ https://medicaldigitalperu.com/?utm_source=tiktok&utm_medium=social&utm_campaign
 - Audiencias, embudos y Looker Studio.
 
 Cada una, si llega, va en su propia spec.
+
+## Notas de implementación
+
+- **`tracking.ts`** exporta, además de `track()`, `markGtmLoaded()`, `isGtmLoaded()` y `pushToDataLayer()`. El estado "GTM cargado" vive en `window.medicalDigitalGtmLoaded` y no en el módulo: `Analytics.astro` y las islas de React se empaquetan por separado y no siempre comparten la misma instancia del módulo. `pushToDataLayer()` hace falta para `{ ecommerce: null }`, que no lleva `event`.
+- **Consent Mode por defecto** se fija justo antes de pedir `gtm.js`, no al cargar cada página. Sin consentimiento no se toca el `dataLayer`.
+- **Sin consentimiento, nada.** Con las dos categorías retiradas, GTM sigue cargado hasta la siguiente recarga completa (no se puede descargar), pero `virtual_page_view` y `view_item` dejan de empujarse. Los clics y `generate_lead` se siguen empujando y los descartan las condiciones de los activadores de GTM y Consent Mode en `denied`.
+- **`view_item` va junto al `virtual_page_view`** y comparte su deduplicación por URL. Si el usuario acepta estando en una ficha, se envían los dos en ese momento.
+- **`item_id`** es el SKU de Woo y, si no tiene, el ID numérico del producto. `item_category` es la primera categoría (la especialidad que muestra la ficha).
+- **Placements**: `header`, `footer`, `menu` (panel ☰), `boton-flotante`, `ficha` (el artículo y la barra fija de mobile), `contacto` y `servicio-tecnico`. El `QuoteModal` queda en `contenido`.
+- **El listener de clics va en captura**, así cuenta aunque un componente detenga la propagación.
+- **`npm run build`** necesita las credenciales de TinaCloud. En local se verificó con `npm run build:local`.
+- **`npm run typecheck`** ya fallaba antes de esta spec por carpetas duplicadas `* 2` en `node_modules/@types` (copias de macOS), no por el código. Sin ellas (`types: []`), `tsc` pasa sin errores.
+- **El aviso de JavaScript de `check:standard`** (156 KB gzip en `index.html`) también sale en `staging`: no lo trae esta spec.
+- **Fuera del plan:** se actualizó `CookieConsentReact.tsx` solo para sumar `marketing` al `detail` del evento. El interruptor sale de Tina, como pedía el paso 1.
+- **La fecha de actualización** de la política de privacidad (`updatedAt`) sigue vacía, como antes.
+
+## QA realizada
+
+Build local (`build:local`) con un ID de prueba `GTM-TESTQA1` que no se commitea, servido con `astro preview` y revisado en Chrome sobre `window.dataLayer`:
+
+- [x] Con `gtmId` vacío, el HTML no trae `gtm-id` ni pide nada a `googletagmanager.com`.
+- [x] Con ID válido y sin consentimiento: sale el banner, no hay `dataLayer` y no se pide nada a Google.
+- [x] El modal de cookies muestra Necesaria, Funcional, Analítica y Marketing.
+- [x] Solo "Analítica": se inyecta `gtm.js?id=GTM-TESTQA1`; el `dataLayer` trae `consent default` en `denied`, `gtm.js`, `consent update` (`analytics_storage: granted`, anuncios en `denied`), `consent_update` (`granted`/`denied`) y un `virtual_page_view`.
+- [x] Solo "Marketing": `consent_update` con `consent_marketing: "granted"`; se conserva `_fbp` y se borra `_ga`.
+- [x] Retirar ambas: `consent update` y `consent_update` en `denied`, y se borran `_ga`, `_ga_ABC`, `_gcl_au`, `_fbp` y `_fbc`.
+- [x] Una elección guardada en `:v1` vuelve a mostrar el banner y no carga GTM.
+- [x] Navegar de la Home a una ficha con view transitions: un `virtual_page_view` por URL, después `{ ecommerce: null }` y `view_item` con `item_id`, `item_name`, `item_brand` e `item_category`.
+- [x] `/productos` (sin view transitions): un solo `virtual_page_view`.
+- [x] Botón flotante de WhatsApp: `whatsapp_click` con `placement: "boton-flotante"`.
+- [x] Teléfono del footer: `phone_click` con `placement: "footer"`.
+- [x] "Ficha técnica": `file_download` con `file_type: "ficha-tecnica"` y `file_name`.
+- [x] ID inválido (`G-123`): el build avisa una vez y no emite `gtm-id`.
+- [x] ID válido en un build no indexable (`SITE_URL=https://staging.example.com`): no emite `gtm-id`.
+- [x] `check:standard`: 0 errores; los 6 avisos ya estaban en `staging`.
+
+Pendiente:
+
+- [ ] Catálogo PDF: `global.catalog` no tiene archivo, así que los enlaces no se dibujan. Probar `file_download` con `file_type: "catalogo"` cuando se suba el PDF.
+- [ ] `generate_lead`: necesita el PHP de producción. Probarlo en producción con la vista previa de GTM (el código lo empuja solo con `result.success`).
+- [ ] Criterios de **Consolas** (paso 12), después del deploy a producción.
