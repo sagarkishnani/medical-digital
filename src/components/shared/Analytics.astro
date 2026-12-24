@@ -14,12 +14,12 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
   gtmId && (
     <script>
       import { CONSENT_EVENT, hasConsent } from "../../utils/consent";
+      import { isGtmLoaded, markGtmLoaded, track } from "../../utils/tracking";
 
       type ConsentState = "granted" | "denied";
       type AnalyticsWindow = Window & {
         dataLayer?: unknown[];
         gtag?: (...args: unknown[]) => void;
-        medicalDigitalGtmLoaded?: boolean;
       };
 
       const analyticsWindow = window as AnalyticsWindow;
@@ -38,8 +38,8 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
       }
 
       function loadGtm() {
-        if (analyticsWindow.medicalDigitalGtmLoaded) return;
-        analyticsWindow.medicalDigitalGtmLoaded = true;
+        if (isGtmLoaded()) return;
+        markGtmLoaded();
         ensureGtag();
         analyticsWindow.gtag!("consent", "default", {
           analytics_storage: "denied",
@@ -62,11 +62,7 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
           ad_user_data: marketing,
           ad_personalization: marketing,
         });
-        analyticsWindow.dataLayer!.push({
-          event: "consent_update",
-          consent_analitica: analitica,
-          consent_marketing: marketing,
-        });
+        track("consent_update", { consent_analitica: analitica, consent_marketing: marketing });
       }
 
       const isGoogleCookie = (name: string) =>
@@ -93,14 +89,10 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
       const anyConsentGranted = () => hasConsent("analitica") || hasConsent("marketing");
 
       function sendPageView() {
-        if (!analyticsWindow.medicalDigitalGtmLoaded || !anyConsentGranted()) return;
+        if (!isGtmLoaded() || !anyConsentGranted()) return;
         if (lastPageViewUrl === location.href) return;
         lastPageViewUrl = location.href;
-        analyticsWindow.dataLayer!.push({
-          event: "virtual_page_view",
-          page_location: location.href,
-          page_title: document.title,
-        });
+        track("virtual_page_view", { page_location: location.href, page_title: document.title });
       }
 
       function applyConsent() {
@@ -109,7 +101,7 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         const anyGranted = anyConsentGranted();
 
         if (anyGranted) loadGtm();
-        if (analyticsWindow.medicalDigitalGtmLoaded) updateConsent(analitica, marketing);
+        if (isGtmLoaded()) updateConsent(analitica, marketing);
         if (analitica === "denied") deleteCookies(isGoogleCookie);
         if (marketing === "denied") deleteCookies(isMetaCookie);
         if (anyGranted) sendPageView();
