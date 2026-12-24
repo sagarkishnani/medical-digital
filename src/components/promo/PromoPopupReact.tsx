@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { tinaField, useTina } from "tinacms/dist/react";
-import { PiXLight } from "react-icons/pi";
+import { PiStarFill, PiXLight } from "react-icons/pi";
 import type { PromoPopupQuery, PromoPopupQueryVariables } from "../../../tina/__generated__/types";
 import { lockScroll, unlockScroll } from "../../utils/scrollLock";
 import { mediaUrl } from "../../utils/mediaUrl";
@@ -11,8 +11,17 @@ interface Props {
   data: PromoPopupQuery;
 }
 
+type Promo = PromoPopupQuery["promoPopup"];
+
+interface ContentProps {
+  promo: Promo;
+  titleId: string;
+  onClose: () => void;
+}
+
 const DISMISSED_KEY = "medical-digital-promo-dismissed";
 const DEFAULT_DELAY_SECONDS = 5;
+const TITLE_ID = "promo-popup-title";
 
 function readDismissed(): string | null {
   try {
@@ -28,53 +37,14 @@ function writeDismissed(campaign: string) {
   } catch {}
 }
 
-export default function PromoPopupReact({ query, variables, data: initialData }: Props) {
-  const { data } = useTina<PromoPopupQuery>({ query, variables, data: initialData });
-  const promo = data.promoPopup;
-  const campaign = promo.campaign || promo.title || "promo";
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    // Dentro del editor de Tina el popup se muestra siempre, para poder editarlo.
-    const inEditor = window.self !== window.top;
-    if (!inEditor && readDismissed() === campaign) return;
-    const delay = inEditor ? 0 : (promo.delaySeconds ?? DEFAULT_DELAY_SECONDS) * 1000;
-    const timer = window.setTimeout(() => setOpen(true), delay);
-    return () => window.clearTimeout(timer);
-  }, [campaign, promo.delaySeconds]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !open) return;
-    if (!dialog.open) dialog.showModal();
-    lockScroll();
-    return unlockScroll;
-  }, [open]);
-
-  const close = () => {
-    writeDismissed(campaign);
-    dialogRef.current?.close();
-    setOpen(false);
-  };
-
-  if (!promo.enabled || !open) return null;
-
+function StandardContent({ promo, titleId, onClose }: ContentProps) {
   const image = mediaUrl(promo.image);
-  const titleId = "promo-popup-title";
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={promo.title ? titleId : undefined}
-      aria-label={promo.title ? undefined : "Promoción"}
-      onClose={close}
-      onClick={(event) => event.target === dialogRef.current && close()}
-      className="max-h-[90vh] w-[calc(100%-2rem)] max-w-[520px] overflow-y-auto rounded-2xl bg-surface p-0 text-content shadow-2xl backdrop:bg-brand-secondary-darkest/55 backdrop:backdrop-blur-sm open:animate-modal-in backdrop:animate-fade-in"
-    >
+    <>
       <button
         type="button"
-        onClick={close}
+        onClick={onClose}
         aria-label="Cerrar"
         className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-pill bg-surface/90 text-brand-secondary-dark shadow transition-colors hover:bg-greyscale-lightest"
       >
@@ -104,7 +74,7 @@ export default function PromoPopupReact({ query, variables, data: initialData }:
         {promo.buttonLabel && promo.buttonUrl && (
           <a
             href={promo.buttonUrl}
-            onClick={close}
+            onClick={onClose}
             className="btn-primary mt-2 self-start px-8"
             data-tina-field={tinaField(promo, "buttonLabel")}
           >
@@ -112,6 +82,118 @@ export default function PromoPopupReact({ query, variables, data: initialData }:
           </a>
         )}
       </div>
+    </>
+  );
+}
+
+function FestiveContent({ promo, titleId, onClose }: ContentProps) {
+  const logo = mediaUrl(promo.logo);
+
+  return (
+    <div className="relative bg-gradient-to-b from-brand-secondary to-brand-secondary-darkest">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Cerrar"
+        className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-pill bg-white/10 text-white transition-colors hover:bg-white/20"
+      >
+        <PiXLight aria-hidden="true" className="h-5 w-5" />
+      </button>
+
+      <div className="relative flex flex-col items-center gap-3 px-6 pb-8 pt-10 text-center text-white md:px-10">
+        <span aria-hidden="true" className="relative mb-1 flex h-14 w-14 items-center justify-center">
+          <PiStarFill className="relative h-12 w-12 text-festive-gold" />
+        </span>
+
+        {promo.title && (
+          <h2 id={titleId} className="text-heading-h2 text-white" data-tina-field={tinaField(promo, "title")}>
+            {promo.title}
+          </h2>
+        )}
+        {promo.subtitle && (
+          <p className="-mt-1 text-body-lg text-white/85" data-tina-field={tinaField(promo, "subtitle")}>
+            {promo.subtitle}
+          </p>
+        )}
+        {promo.signature && (
+          <p className="text-heading-h4 font-semibold text-white" data-tina-field={tinaField(promo, "signature")}>
+            {promo.signature}
+          </p>
+        )}
+        {promo.text && (
+          <p className="mt-2 whitespace-pre-line text-body-md text-white/85" data-tina-field={tinaField(promo, "text")}>
+            {promo.text}
+          </p>
+        )}
+        {logo && (
+          <img
+            src={logo}
+            alt={promo.logoAlt || ""}
+            className="mt-4 max-h-14 w-auto max-w-full"
+            data-tina-field={tinaField(promo, "logo")}
+          />
+        )}
+        {promo.buttonLabel && promo.buttonUrl && (
+          <a
+            href={promo.buttonUrl}
+            onClick={onClose}
+            className="btn-primary mt-4 px-8"
+            data-tina-field={tinaField(promo, "buttonLabel")}
+          >
+            {promo.buttonLabel}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function PromoPopupReact({ query, variables, data: initialData }: Props) {
+  const { data } = useTina<PromoPopupQuery>({ query, variables, data: initialData });
+  const promo = data.promoPopup;
+  const campaign = promo.campaign || promo.title || "promo";
+  const festive = promo.variant === "festivo";
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    // Dentro del editor de Tina el popup se muestra siempre, para poder editarlo.
+    const inEditor = window.self !== window.top;
+    if (!inEditor && readDismissed() === campaign) return;
+    const delay = inEditor ? 0 : (promo.delaySeconds ?? DEFAULT_DELAY_SECONDS) * 1000;
+    const timer = window.setTimeout(() => setOpen(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [campaign, promo.delaySeconds]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !open) return;
+    if (!dialog.open) dialog.showModal();
+    lockScroll();
+    return unlockScroll;
+  }, [open]);
+
+  const close = () => {
+    writeDismissed(campaign);
+    dialogRef.current?.close();
+    setOpen(false);
+  };
+
+  if (!promo.enabled || !open) return null;
+
+  const Content = festive ? FestiveContent : StandardContent;
+  const variantClass = festive ? "border-[3px] border-festive-gold bg-brand-secondary-darkest text-white" : "bg-surface text-content";
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={promo.title ? TITLE_ID : undefined}
+      aria-label={promo.title ? undefined : "Promoción"}
+      onClose={close}
+      onClick={(event) => event.target === dialogRef.current && close()}
+      className={`max-h-[90vh] w-[calc(100%-2rem)] max-w-[520px] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-brand-secondary-darkest/55 backdrop:backdrop-blur-sm open:animate-modal-in backdrop:animate-fade-in ${variantClass}`}
+    >
+      <Content promo={promo} titleId={TITLE_ID} onClose={close} />
     </dialog>
   );
 }
