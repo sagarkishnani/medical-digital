@@ -138,6 +138,10 @@ export default {
         },
         accent: '#B8242A',
         whatsapp: '#51C859',
+        'festive-gold': {
+          DEFAULT: '#F2C14E',
+          light:   '#F8DC94',
+        },
       },
       backgroundImage: {
         'gradient-primary': 'linear-gradient(90deg, #1C2140 0%, #18459A 100%)',
@@ -179,6 +183,16 @@ export default {
           '0%':   { transform: 'scale(1)', opacity: '0.6' },
           '70%, 100%': { transform: 'scale(1.6)', opacity: '0' },
         },
+        'festive-glow': {
+          '0%, 100%': { transform: 'scale(0.85)', opacity: '0.45' },
+          '50%':      { transform: 'scale(1.15)', opacity: '0.9' },
+        },
+        'festive-fall': {
+          '0%':   { transform: 'translateY(-10%)', opacity: '0' },
+          '10%':  { opacity: '1' },
+          '90%':  { opacity: '1' },
+          '100%': { transform: 'translateY(110%)', opacity: '0' },
+        },
       },
       animation: {
         'fade-in': 'fade-in 300ms ease-out both',
@@ -189,6 +203,8 @@ export default {
         'sheet-out': 'sheet-out 200ms ease-in both',
         marquee: 'marquee 40s linear infinite',
         'whatsapp-pulse': 'whatsapp-pulse 2s ease-out infinite',
+        'festive-glow': 'festive-glow 2.4s ease-in-out infinite',
+        'festive-fall': 'festive-fall 6s linear infinite',
       },
     },
   },
