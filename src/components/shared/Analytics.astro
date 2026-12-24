@@ -14,7 +14,7 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
   gtmId && (
     <script>
       import { CONSENT_EVENT, hasConsent } from "../../utils/consent";
-      import { isGtmLoaded, markGtmLoaded, track } from "../../utils/tracking";
+      import { isGtmLoaded, markGtmLoaded, pushToDataLayer, track } from "../../utils/tracking";
 
       type ConsentState = "granted" | "denied";
       type AnalyticsWindow = Window & {
@@ -126,6 +126,24 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         if (lastPageViewUrl === location.href) return;
         lastPageViewUrl = location.href;
         track("virtual_page_view", { page_location: location.href, page_title: document.title });
+        sendViewItem();
+      }
+
+      function readTrackItem(): Record<string, unknown> | null {
+        const source = document.getElementById("track-item")?.textContent;
+        if (!source) return null;
+        try {
+          return JSON.parse(source);
+        } catch {
+          return null;
+        }
+      }
+
+      function sendViewItem() {
+        const item = readTrackItem();
+        if (!item) return;
+        pushToDataLayer({ ecommerce: null });
+        track("view_item", { ecommerce: { items: [item] } });
       }
 
       function applyConsent() {

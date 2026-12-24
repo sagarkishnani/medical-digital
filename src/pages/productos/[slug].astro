@@ -117,11 +117,18 @@ const structuredData = [
   },
 ];
 const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+const trackItemJson = JSON.stringify({
+  item_id: product.sku || String(product.id),
+  item_name: product.name,
+  ...(product.brand ? { item_brand: product.brand } : {}),
+  ...(specialty ? { item_category: specialty.name } : {}),
+}).replace(/</g, "\\u003c");
 const breadcrumbLink = "-my-3 inline-block py-3";
 ---
 
 <BaseLayout title={`${product.name} — Medical Digital`} description={seoDescription} ogImage={product.images[0]?.src} hideWhatsAppButton>
   <script type="application/ld+json" set:html={structuredDataJson} />
+  <script type="application/json" id="track-item" set:html={trackItemJson} />
   <article data-track-placement="ficha">
     <div class="container-xl pb-12 pt-3.5 lg:pt-8">
       <nav aria-label="Miga de pan">
