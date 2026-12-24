@@ -164,7 +164,12 @@ export default function CookieConsentReact({
     writeConsent(next);
     window.dispatchEvent(
       new CustomEvent(CONSENT_EVENT, {
-        detail: { necesaria: true, funcional: !!next.funcional, analitica: !!next.analitica },
+        detail: {
+          necesaria: true,
+          funcional: !!next.funcional,
+          analitica: !!next.analitica,
+          marketing: !!next.marketing,
+        },
       })
     );
     setConsented(true);

@@ -1,11 +1,15 @@
 {
   "enabled": true,
-  "campaign": "promo-1",
+  "campaign": "navidad-2026",
   "delaySeconds": 5,
+  "variant": "festivo",
+  "animations": true,
+  "title": "¡Feliz Navidad!",
+  "subtitle": "les desea la familia de",
+  "signature": "Medical Digital",
+  "text": "Gracias por confiar en nosotros este año.\nQue esta Navidad les regale salud, paz y tiempo con sus seres queridos.",
   "image": "/uploads/promo/promo-desfibriladores-schiller.webp",
   "imageAlt": "Desfibriladores Schiller con su maletín y electrodos",
-  "title": "Conoce nuestras promociones",
-  "text": "Equipos médicos con precios especiales por tiempo limitado.",
   "buttonLabel": "Ver productos",
   "buttonUrl": "/productos"
 }

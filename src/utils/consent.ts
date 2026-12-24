@@ -1,5 +1,7 @@
-export const CONSENT_KEY = "medical-digital-cookie-consent:v1";
+export const CONSENT_KEY = "medical-digital-cookie-consent:v2";
 export const CONSENT_EVENT = "cookie-consent-change";
+
+export type ConsentCategory = "funcional" | "analitica" | "marketing";
 
 export function readConsent(): Record<string, boolean> | null {
   try {
@@ -10,6 +12,6 @@ export function readConsent(): Record<string, boolean> | null {
   }
 }
 
-export function hasConsent(category: "funcional" | "analitica"): boolean {
+export function hasConsent(category: ConsentCategory): boolean {
   return readConsent()?.[category] === true;
 }

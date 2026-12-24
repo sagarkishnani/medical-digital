@@ -33,7 +33,7 @@ un dominio propio. La lógica vive en `resolveSite()` de `astro.config.mjs`.
 (`.github/workflows/deploy.yml`), que fija `SITE_URL=https://medicaldigitalperu.com`
 y `TINA_BRANCH=main`. Amplify queda para staging y los previews de PR: un build
 de su rama `main` resuelve a `main.<app>.amplifyapp.com` y sale con `noindex` y
-sin GA4. Ver **Producción** e **Indexación y analítica**.
+sin GTM. Ver **Producción** e **Indexación y analítica**.
 
 **`TINA_BRANCH` importa más de lo que parece.** TinaCloud indexa el contenido
 **por rama**, y el valor se hornea dentro de `tina/__generated__/client.ts` al
@@ -122,8 +122,8 @@ Colecciones:
   (`company`: dirección, teléfono, correos, horario y `serviceEmail`, el
   correo que muestra `/servicio-tecnico`; vacío, no se muestra), los textos
   del modal de cotización (`quote`: consentimiento, línea de destino, éxito y
-  error) y el ID de GA4 (`analytics.ga4Id`; vacío, no se carga Google
-  Analytics).
+  error) y el contenedor de Google Tag Manager (`analytics.gtmId`; vacío, no
+  se carga GTM). GA4 y el Píxel de Meta se configuran dentro de GTM.
 - `home` — contenido de la portada: slider, destacados (los marca Woo),
   especialidades (categorías de Woo), "Conoce más", marcas, testimonios y
   noticias (los 3 últimos posts). Cada marca lleva `slug` (el de WooCommerce)
@@ -156,8 +156,10 @@ Colecciones:
 - `formConfig` — por formulario (`contacto`, `cotizacion`,
   `servicio-tecnico`): `enabled` y `recipients[]`. Ver **Formularios**.
 - `promoPopup` — popup de promoción en todo el sitio: `enabled`,
-  `campaign`, `delaySeconds` (vacío, 5), imagen opcional, título, texto y
-  botón. Ver **Popup de promoción**.
+  `campaign`, `delaySeconds` (vacío, 5), `variant` (`estandar` o
+  `festivo`), imagen opcional (solo estándar), título, texto y botón; el
+  festivo suma `subtitle`, `signature`, `logo` y `animations`. Ver
+  **Popup de promoción**.
 
 
 ### Catálogo de WooCommerce
@@ -322,18 +324,22 @@ muestra el banner: una tarjeta fija abajo a la izquierda, sin overlay, que no
 bloquea la página ni atrapa el foco. "Configurar", un enlace
 `#preferencias-cookies` o el evento `open-cookie-consent` abren el modal de
 categorías, un `<dialog>` nativo con `scrollLock`. La elección se guarda en
-`localStorage["medical-digital-cookie-consent:v1"]`. En mobile el banner se
+`localStorage["medical-digital-cookie-consent:v2"]` (una elección guardada en
+`:v1` no se lee y el banner vuelve a salir). Las categorías vienen de Tina:
+`necesaria`, `funcional`, `analitica` y `marketing` (Píxel de Meta). En mobile el banner se
 dibuja por encima del botón de WhatsApp y de la barra fija de la ficha.
 
 La clave y la lectura viven en `src/utils/consent.ts` (`CONSENT_KEY`,
-`readConsent`, `hasConsent("funcional" | "analitica")`): todo script que
-dependa del consentimiento lo lee de ahí. Al guardar cualquier elección el
-banner emite `cookie-consent-change` en `window`, con
-`detail: { necesaria, funcional, analitica }`.
+`readConsent`, `hasConsent("funcional" | "analitica" | "marketing")`): todo
+script que dependa del consentimiento lo lee de ahí. Al guardar cualquier
+elección el banner emite `cookie-consent-change` en `window`, con
+`detail: { necesaria, funcional, analitica, marketing }`.
 
 ### Indexación y analítica
 
-Ver `specs/14-seo-tecnico-ga4-indexacion.md`. `astro.config.mjs` decide una
+Ver `specs/14-seo-tecnico-ga4-indexacion.md` y
+`specs/19-medicion-gtm-ga4-pixel.md` (con la guía de configuración de GTM,
+GA4 y Meta). `astro.config.mjs` decide una
 vez si el build es indexable (`site === PRODUCTION_SITE`) y lo expone como
 `import.meta.env.SITE_INDEXABLE`. Staging, los previews de PR y
 `main.<app>.amplifyapp.com` no lo son; el build local sí, porque cae al
@@ -341,18 +347,39 @@ dominio de producción.
 
 Un build no indexable avisa en consola (`Build no indexable (site: …)`),
 emite `<meta name="robots" content="noindex, nofollow">` en todas las páginas,
-responde `Disallow: /` sin la línea `Sitemap` en `robots.txt` y no carga GA4.
+responde `Disallow: /` sin la línea `Sitemap` en `robots.txt` y no carga GTM.
 `npm run check:standard` falla a propósito sobre un build así.
 
-GA4 (`src/components/shared/Analytics.astro`, montado en el `<head>` de
-`BaseLayout`) usa `global.analytics.ga4Id`. Un ID que no cumpla
-`G-XXXXXXXXXX` se trata como vacío y el build avisa (`src/utils/ga4.ts`).
-`gtag.js` se pide solo con "Analítica" aceptada, al cargar o al recibir
-`cookie-consent-change`, sin recargar. El `page_view` se envía a mano
-(`send_page_view: false`): uno al cargar y uno por cada `astro:page-load`,
-sin repetir la misma URL. Al retirar el consentimiento pone
-`window["ga-disable-<ID>"]` y borra las cookies `_ga` y `_ga_*`. **No pegues
-GA4 en `codeInjection.head`**: cargaría sin consentimiento.
+GTM (`src/components/shared/Analytics.astro`, montado en el `<head>` de
+`BaseLayout`) usa `global.analytics.gtmId`. Un ID que no cumpla
+`GTM-XXXXXXX` se trata como vacío y el build avisa (`src/utils/gtm.ts`).
+`gtm.js` se pide solo con "Analítica" o "Marketing" aceptada, al cargar o al
+recibir `cookie-consent-change`, sin recargar. Antes fija Consent Mode en
+`denied`; después, `analytics_storage` sigue a `analitica` y `ad_storage`,
+`ad_user_data` y `ad_personalization` siguen a `marketing`. GA4 y el Píxel se
+configuran en GTM, no en el código.
+
+Todo lo que el sitio envía a GTM pasa por `track()` de `src/utils/tracking.ts`,
+que solo empuja al `dataLayer` con GTM cargado:
+
+| Evento | Cuándo |
+|---|---|
+| `consent_update` | Al cargar GTM y al cambiar la elección (`consent_analitica`, `consent_marketing`) |
+| `virtual_page_view` | Al cargar y en cada `astro:page-load`, sin repetir la misma URL |
+| `whatsapp_click` / `phone_click` | Clic en un enlace a `wa.me`, `api.whatsapp.com` o `tel:` |
+| `generate_lead` | Respuesta exitosa de `send-email.php` (`form_name`), desde `useFormSubmission` |
+| `file_download` | Clic en un enlace con `data-track-download` (`ficha-tecnica` o `catalogo`) |
+| `view_item` | Ficha de producto, con los datos de `<script id="track-item">`; antes empuja `{ ecommerce: null }` |
+
+Los clics se miden con un solo listener en `document`: un enlace nuevo a
+WhatsApp o `tel:` se mide sin tocar nada. `placement` sale del
+`data-track-placement` más cercano (`header`, `footer`, `menu`,
+`boton-flotante`, `ficha`, `contacto`, `servicio-tecnico`); sin él, vale
+`contenido`. Una descarga nueva que deba medirse lleva `data-track-download`.
+
+Al retirar "Analítica" borra `_ga`, `_ga_*` y `_gcl_*`; al retirar
+"Marketing", `_fbp` y `_fbc`. **No pegues GTM, GA4 ni el Píxel en
+`codeInjection.head`**: cargarían sin consentimiento.
 
 El sitemap (`@astrojs/sitemap`) excluye `/admin`; el 404 no entra.
 
@@ -402,6 +429,14 @@ a los `delaySeconds`. Al cerrarlo, o al hacer clic en el botón, guarda
 `campaign` en `localStorage["medical-digital-promo-dismissed"]` y no vuelve a
 salir hasta que `campaign` cambie en Tina. Dentro del editor de Tina se abre
 siempre y sin espera. Un cambio necesita deploy.
+
+El diseño festivo (`variant: "festivo"`, ver `specs/20-popup-festivo-animado.md`)
+dibuja el degradado navy con borde y estrella `festive-gold`, sin la imagen.
+Con `animations: true` la estrella brilla (`animate-festive-glow`) y caen
+destellos (`animate-festive-fall`, posiciones fijas en `SPARKLES`); con
+movimiento reducido los destellos se ocultan (`motion-reduce:hidden`). Son
+bucles decorativos: igual que el marquee, una excepción a los 300 ms de la
+SPEC 13 que no se extiende a otros bloques.
 
 ### Modo mantenimiento
 

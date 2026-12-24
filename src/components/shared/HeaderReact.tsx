@@ -136,6 +136,7 @@ export default function HeaderReact({ query, variables, data: initialData, local
   return (
     <>
       <header
+        data-track-placement="header"
         onMouseLeave={closeMegaOnLeave}
         className={`sticky top-0 z-50 border-b border-line bg-surface transition-shadow duration-300 ${
           scrolled && !menuOpen ? "shadow-md" : ""

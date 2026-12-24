@@ -19,7 +19,7 @@ const whatsappUrl = buildAdvisorUrl(global.data.global.whatsapp ?? "");
 ---
 
 <BaseLayout title={seo?.title} description={seo?.description}>
-  <section class="bg-surface-raised">
+  <section class="bg-surface-raised" data-track-placement="servicio-tecnico">
     <div class="mx-auto flex w-full max-w-[1120px] [&_*:focus-visible]:ring-brand-secondary-dark flex-col gap-[22px] px-4 pb-12 pt-7 md:gap-9 md:px-8 md:pb-24 md:pt-16">
       <ServiceHero {...serviceSection} />
       <ServiceInfo {...globalSection} />

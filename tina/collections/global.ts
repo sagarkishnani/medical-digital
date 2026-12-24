@@ -253,9 +253,10 @@ export const globalCollection: Collection = {
       label: "Analítica",
       fields: [
         {
-          name: "ga4Id",
-          label: "ID de medición de GA4",
-          description: "Formato G-XXXXXXXXXX. Vacío, no se carga Google Analytics.",
+          name: "gtmId",
+          label: "ID del contenedor de Google Tag Manager",
+          description:
+            "Formato GTM-XXXXXXX. Vacío, no se carga GTM. GA4 y el Píxel de Meta se configuran dentro de GTM.",
           type: "string",
         },
       ],
