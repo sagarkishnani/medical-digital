@@ -69,6 +69,27 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         });
       }
 
+      const isGoogleCookie = (name: string) =>
+        name === "_ga" || name.startsWith("_ga_") || name.startsWith("_gcl_");
+      const isMetaCookie = (name: string) => name === "_fbp" || name === "_fbc";
+
+      function deleteCookies(matches: (name: string) => boolean) {
+        const names = document.cookie
+          .split(";")
+          .map((cookie) => cookie.split("=")[0].trim())
+          .filter(matches);
+        if (!names.length) return;
+
+        const hostParts = location.hostname.split(".");
+        const domains = ["", ...hostParts.map((_, index) => hostParts.slice(index).join("."))];
+        for (const name of names) {
+          for (const domain of domains) {
+            const domainAttribute = domain ? `; domain=.${domain}` : "";
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainAttribute}`;
+          }
+        }
+      }
+
       const anyConsentGranted = () => hasConsent("analitica") || hasConsent("marketing");
 
       function sendPageView() {
@@ -89,6 +110,8 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
 
         if (anyGranted) loadGtm();
         if (analyticsWindow.medicalDigitalGtmLoaded) updateConsent(analitica, marketing);
+        if (analitica === "denied") deleteCookies(isGoogleCookie);
+        if (marketing === "denied") deleteCookies(isMetaCookie);
         if (anyGranted) sendPageView();
         else lastPageViewUrl = null;
       }
