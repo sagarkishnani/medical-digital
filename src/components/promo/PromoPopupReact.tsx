@@ -103,7 +103,7 @@ function StandardContent({ promo, titleId, onClose }: ContentProps) {
 
 function FallingSparkles() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">
       {SPARKLES.map((sparkle) => (
         <span
           key={sparkle.left}
