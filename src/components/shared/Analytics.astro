@@ -25,6 +25,8 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
       const analyticsWindow = window as AnalyticsWindow;
       const gtmId = document.querySelector<HTMLMetaElement>('meta[name="gtm-id"]')?.content ?? "";
 
+      let lastPageViewUrl: string | null = null;
+
       function ensureGtag() {
         analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
         // Consent Mode solo procesa el objeto `arguments`; un array normal se ignora.
@@ -67,18 +69,34 @@ const gtmId = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) :
         });
       }
 
+      const anyConsentGranted = () => hasConsent("analitica") || hasConsent("marketing");
+
+      function sendPageView() {
+        if (!analyticsWindow.medicalDigitalGtmLoaded || !anyConsentGranted()) return;
+        if (lastPageViewUrl === location.href) return;
+        lastPageViewUrl = location.href;
+        analyticsWindow.dataLayer!.push({
+          event: "virtual_page_view",
+          page_location: location.href,
+          page_title: document.title,
+        });
+      }
+
       function applyConsent() {
         const analitica: ConsentState = hasConsent("analitica") ? "granted" : "denied";
         const marketing: ConsentState = hasConsent("marketing") ? "granted" : "denied";
-        const anyGranted = analitica === "granted" || marketing === "granted";
+        const anyGranted = anyConsentGranted();
 
         if (anyGranted) loadGtm();
         if (analyticsWindow.medicalDigitalGtmLoaded) updateConsent(analitica, marketing);
+        if (anyGranted) sendPageView();
+        else lastPageViewUrl = null;
       }
 
       if (gtmId) {
         applyConsent();
         window.addEventListener(CONSENT_EVENT, applyConsent);
+        document.addEventListener("astro:page-load", sendPageView);
       }
     </script>
   )
