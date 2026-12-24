@@ -1,11 +1,11 @@
 ---
-import { resolveGa4Id } from "../../utils/ga4";
+import { resolveGtmId } from "../../utils/gtm";
 
 interface Props {
-  ga4Id?: string | null;
+  gtmId?: string | null;
 }
 
-const ga4Id = import.meta.env.SITE_INDEXABLE ? resolveGa4Id(Astro.props.ga4Id) : "";
+const ga4Id = import.meta.env.SITE_INDEXABLE ? resolveGtmId(Astro.props.gtmId) : "";
 ---
 
 {ga4Id && <meta name="ga4-id" content={ga4Id} />}

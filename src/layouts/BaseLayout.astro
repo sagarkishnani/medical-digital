@@ -125,7 +125,7 @@ try {
     {pageJsonLd.map((data) => <script type="application/ld+json" set:html={serializeJsonLd(data)} />)}
 
     {viewTransitions && <ClientRouter />}
-    <Analytics ga4Id={globalData?.analytics?.ga4Id} />
+    <Analytics gtmId={globalData?.analytics?.gtmId} />
     <Fragment set:html={injectHead} />
   </head>
   <body>
